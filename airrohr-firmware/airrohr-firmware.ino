@@ -209,6 +209,7 @@ namespace cfg
 	bool ssl_madavi = SSL_MADAVI;
 	bool ssl_dusti = SSL_SENSORCOMMUNITY;
 	char senseboxid[LEN_SENSEBOXID] = SENSEBOXID;
+	char sensemap_apikey[LEN_CFG_PASSWORD] = SENSEMAP_APIKEY;
 
 	char host_influx[LEN_HOST_INFLUX];
 	char url_influx[LEN_URL_INFLUX];
@@ -1809,6 +1810,7 @@ static void webserver_config_send_body_get(String &page_content)
 	add_form_checkbox(Config_send2sensemap, FPSTR(WEB_OPENSENSEMAP));
 	page_content += FPSTR(TABLE_TAG_OPEN);
 	add_form_input(page_content, Config_senseboxid, F("senseBox&nbsp;ID"), LEN_SENSEBOXID - 1);
+	add_form_input(page_content, Config_sensemap_apikey, F("API&nbsp;Key"), LEN_CFG_PASSWORD - 1);
 
 	server.sendContent(page_content);
 	page_content = FPSTR(TABLE_TAG_CLOSE_BR);
@@ -3091,6 +3093,11 @@ static unsigned long sendData(const LoggerEntry logger, const String &data, cons
 		if (pin)
 		{
 			http.addHeader(F("X-PIN"), String(pin));
+		}
+		if (logger == LoggerSensemap && *cfg::sensemap_apikey)
+		{
+			// openSenseMap device authentication: API key sent as-is in the Authorization header
+			http.addHeader(F("Authorization"), cfg::sensemap_apikey);
 		}
 
 		result = http.POST(data);
