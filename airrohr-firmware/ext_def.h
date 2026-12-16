@@ -31,6 +31,7 @@ const char WWW_PASSWORD[] PROGMEM = "";
 
 // OpenSenseMap
 #define SENSEBOXID ""
+#define SENSEMAP_APIKEY ""
 
 enum LoggerEntry {
     LoggerSensorCommunity,
